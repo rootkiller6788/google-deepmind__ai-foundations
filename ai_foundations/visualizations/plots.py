@@ -90,8 +90,10 @@ def plot_next_token(
     # Decode indices using tokenizer.
     tokens = [repr(tokenizer.decode(index.item())) for index in indices]
   elif isinstance(probs_or_logits, dict):
-    # Extract tokens from n-gram dictionary.
-    tokens = list(probs_or_logits.keys())
+    # Extract tokens from n-gram dictionary, aligned with the sorted
+    # probabilities.
+    dict_tokens = list(probs_or_logits.keys())
+    tokens = [dict_tokens[index.item()] for index in indices]
   else:
     # Return the raw indices if no decoding information is supplied.
     tokens = indices
@@ -339,11 +341,11 @@ def plot_accuracy_curve(history: Dict[str, Any]):
 
   Args:
     history: A dictionary as output by a Keras training run. The training
-      accuracy should be stored under the key "accuracy", the optional test loss
-      should be stored under the key "val_accuracy".
+      accuracy should be stored under the key "accuracy", the optional test
+      accuracy should be stored under the key "val_accuracy".
 
   Raises:
-    ValueError if history does not contain an entry for key "loss".
+    ValueError if history does not contain an entry for key "accuracy".
   """
 
   if "accuracy" not in history:
@@ -353,13 +355,13 @@ def plot_accuracy_curve(history: Dict[str, Any]):
     )
 
   plt.plot(history["accuracy"], label="Train accuracy", color=COLOR_PALETTE[1])
-  if "val_loss" in history:
+  if "val_accuracy" in history:
     plt.plot(
         history["val_accuracy"], label="Test accuracy", color=COLOR_PALETTE[0]
     )
   plt.ylim(0.0, 1.05)
   plt.xlabel("Epoch")
-  plt.ylabel("Loss")
+  plt.ylabel("Accuracy")
   plt.title("Accuracy Curve")
   plt.legend()
   plt.grid(True)
